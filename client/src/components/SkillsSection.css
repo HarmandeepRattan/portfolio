@@ -12,10 +12,23 @@
   --sm-fs: 7.75vw; /* heading size */
   --sm-cap-offset: calc(var(--sm-fs) * 0.137); /* line box top -> cap top */
   --sm-radius: 0.45vw;
-  --sm-col: 25.1vw;
   --sm-col-gap: 1.17vw;
   --sm-row-gap: 2.6vh;
   --sm-grid-top: 20.5vh;
+  --sm-note-fs: max(11px, 0.86vw);
+  --sm-foot-bottom: 6.4vh;
+  /* Bottom band kept free for the note + link: their offset, ~3 lines of text, breathing room. */
+  --sm-foot: calc(var(--sm-foot-bottom) + var(--sm-note-fs) * 3.9 + 4vh);
+  --sm-grid-rows: 2;
+  /* Card width: the reference 25.1vw, shrunk when the viewport is too short for the
+     grid to fit between --sm-grid-top and the footer band (cards are 1.43:1). */
+  --sm-col: min(
+    25.1vw,
+    calc(
+      (100vh - var(--sm-grid-top) - var(--sm-foot) - var(--sm-row-gap) * (var(--sm-grid-rows) - 1)) /
+        var(--sm-grid-rows) * 1.43
+    )
+  );
 
   position: relative;
   background: var(--sm-bg);
@@ -79,10 +92,14 @@
 .sm-note {
   position: absolute;
   left: 2.7vw;
-  bottom: 6.4vh;
-  width: max(160px, 14vw);
+  bottom: var(--sm-foot-bottom);
+  /* Never wider than the space left of the "View projects" link (+16px gap). */
+  width: min(
+    max(160px, 14vw),
+    calc(100vw - 2.7vw - max(2vw, 1.5rem + 62px) - max(110px, 8.8vw) - 16px)
+  );
   margin: 0;
-  font-size: max(11px, 0.86vw);
+  font-size: var(--sm-note-fs);
   line-height: 1.25;
   color: var(--sm-ink);
   z-index: 1;
@@ -90,7 +107,8 @@
 
 .sm-link {
   position: absolute;
-  right: 2vw;
+  /* Clear the fixed back-to-top button (1.5rem inset + 44px + gap). */
+  right: max(2vw, calc(1.5rem + 44px + 18px));
   bottom: 6.3vh;
   display: flex;
   align-items: center;
@@ -317,7 +335,13 @@
 @media (max-width: 700px) {
   .skills-motion {
     --sm-fs: 11vw;
-    --sm-col: 42vw;
+    --sm-grid-rows: 3;
+    --sm-col: min(
+      42vw,
+      calc(
+        (100vh - var(--sm-grid-top) - var(--sm-foot) - var(--sm-row-gap) * 2) / 3 * 1.43
+      )
+    );
     --sm-col-gap: 3vw;
     --sm-row-gap: 3vw;
     --sm-grid-top: 16vh;
