@@ -33,3 +33,14 @@ npm run dev    # Starts React app on http://localhost:5173 (proxies /api to :500
 - `GET | POST /api/contact`, `PUT | DELETE /api/contact/:id`
 
 Use the **Studio CRUD** page (`/manage`) in the app to Create, Read, Update, and Delete skills, services, projects, and review contact inquiries.
+
+## Deployment (Render)
+
+- Frontend: https://portfolio-client-spwq.onrender.com
+- Backend API: https://portfolio-backend-l1pa.onrender.com (health check: `/api/health`)
+
+The client picks the backend automatically: on `localhost` it uses the Vite proxy (`/api` → `http://localhost:5000`), and on any other host it calls the Render backend. Set `VITE_API_ORIGIN` to override.
+
+The server always allows `http://localhost:5173` and the deployed client origin for CORS; add more with a comma-separated `CLIENT_ORIGIN`. On the backend service set `NODE_ENV=production`, `MONGO_URI` (MongoDB Atlas), `JWT_SECRET` and the admin variables.
+
+For the static client site, add a rewrite rule `/*` → `/index.html` so routes such as `/manage` work on refresh.

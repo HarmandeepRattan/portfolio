@@ -37,10 +37,20 @@ export function configureSecurityMiddleware(app) {
     })
   );
 
-  const allowedOrigins = (process.env.CLIENT_ORIGIN || 'http://localhost:5173')
-    .split(',')
-    .map((origin) => origin.trim())
-    .filter(Boolean);
+  // Local dev + deployed client are always allowed; CLIENT_ORIGIN (comma-separated) adds more.
+  const defaultOrigins = [
+    'http://localhost:5173',
+    'http://127.0.0.1:5173',
+    'http://localhost:4173',
+    'https://portfolio-client-spwq.onrender.com'
+  ];
+  const allowedOrigins = [
+    ...new Set(
+      [...defaultOrigins, ...(process.env.CLIENT_ORIGIN || '').split(',')]
+        .map((origin) => origin.trim().replace(/\/+$/, ''))
+        .filter(Boolean)
+    )
+  ];
 
   app.use(
     cors({

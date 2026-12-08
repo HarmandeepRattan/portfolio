@@ -14,6 +14,9 @@ import contactRoutes from './routes/contactRoutes.js';
 export function createApp() {
   const app = express();
 
+  // Render terminates HTTPS at its proxy; trust it so req.secure / req.ip are correct.
+  app.set('trust proxy', 1);
+
   app.use(express.json({ limit: '1mb' }));
   app.use(express.urlencoded({ extended: true, limit: '1mb' }));
   app.use(cookieParser());

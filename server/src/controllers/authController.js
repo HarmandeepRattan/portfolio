@@ -3,12 +3,16 @@ import { Admin } from '../models/Admin.js';
 import { ADMIN_COOKIE_NAME } from '../middleware/auth.js';
 import { asyncHandler } from '../controllers/crudFactory.js';
 
-function getCookieOptions() {
-  const isProd = process.env.NODE_ENV === 'production';
+/**
+ * Over HTTPS (Render) the client and API are on different sites, so the cookie
+ * must be SameSite=None; Secure to be sent cross-site. Local HTTP dev uses Lax.
+ */
+function getCookieOptions(req) {
+  const isHttps = process.env.NODE_ENV === 'production' || Boolean(req?.secure);
   return {
     httpOnly: true,
-    sameSite: isProd ? 'strict' : 'lax',
-    secure: isProd,
+    sameSite: isHttps ? 'none' : 'lax',
+    secure: isHttps,
     maxAge: 7 * 24 * 60 * 60 * 1000,
     path: '/'
   };
@@ -50,7 +54,7 @@ export const loginAdmin = asyncHandler(async (req, res) => {
     { expiresIn: process.env.JWT_EXPIRES_IN || '7d' }
   );
 
-  res.cookie(ADMIN_COOKIE_NAME, token, getCookieOptions());
+  res.cookie(ADMIN_COOKIE_NAME, token, getCookieOptions(req));
 
   return res.status(200).json({
     success: true,
@@ -64,13 +68,9 @@ export const loginAdmin = asyncHandler(async (req, res) => {
   });
 });
 
-export const logoutAdmin = asyncHandler(async (_req, res) => {
-  res.clearCookie(ADMIN_COOKIE_NAME, {
-    httpOnly: true,
-    sameSite: process.env.NODE_ENV === 'production' ? 'strict' : 'lax',
-    secure: process.env.NODE_ENV === 'production',
-    path: '/'
-  });
+export const logoutAdmin = asyncHandler(async (req, res) => {
+  const { maxAge, ...clearOptions } = getCookieOptions(req);
+  res.clearCookie(ADMIN_COOKIE_NAME, clearOptions);
   return res.status(200).json({ success: true, message: 'Signed out cleanly.' });
 });
 

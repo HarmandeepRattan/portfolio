@@ -1,4 +1,45 @@
-const API_BASE = import.meta.env.VITE_API_URL || '/api';
+const DEPLOYED_API_ORIGIN = 'https://portfolio-backend-l1pa.onrender.com';
+
+function isLocalHost(hostname) {
+  return (
+    hostname === 'localhost' ||
+    hostname === '127.0.0.1' ||
+    hostname === '[::1]' ||
+    /^(192\.168|10)\./.test(hostname)
+  );
+}
+
+/**
+ * Where the backend lives ('' means same origin).
+ * - VITE_API_ORIGIN overrides everything when set in a .env file.
+ * - On localhost the Vite dev proxy forwards /api and /uploads to :5000.
+ * - Anywhere else (the deployed client) talks to the Render backend.
+ */
+export const API_ORIGIN = (
+  import.meta.env.VITE_API_ORIGIN ??
+  (isLocalHost(window.location.hostname) ? '' : DEPLOYED_API_ORIGIN)
+).replace(/\/+$/, '');
+
+const API_BASE = import.meta.env.VITE_API_URL || `${API_ORIGIN}/api`;
+
+/** Turns backend-relative media paths (/uploads/...) into absolute URLs when the API is remote. */
+export function resolveMediaUrl(url) {
+  if (API_ORIGIN && typeof url === 'string' && url.startsWith('/uploads/')) {
+    return `${API_ORIGIN}${url}`;
+  }
+  return url;
+}
+
+function resolveMediaUrls(value) {
+  if (typeof value === 'string') return resolveMediaUrl(value);
+  if (Array.isArray(value)) return value.map(resolveMediaUrls);
+  if (value && typeof value === 'object') {
+    const out = {};
+    for (const [key, val] of Object.entries(value)) out[key] = resolveMediaUrls(val);
+    return out;
+  }
+  return value;
+}
 
 async function request(path, options = {}) {
   const isFormData = options.body instanceof FormData;
@@ -17,7 +58,7 @@ async function request(path, options = {}) {
     error.status = response.status;
     throw error;
   }
-  return payload;
+  return resolveMediaUrls(payload);
 }
 
 function buildResourceApi(resource) {
