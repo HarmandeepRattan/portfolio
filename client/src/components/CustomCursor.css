@@ -1,0 +1,62 @@
+.custom-cursor-dot,
+.custom-cursor-ring,
+.custom-cursor-glow {
+  position: fixed;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  will-change: transform;
+}
+
+.custom-cursor-glow {
+  width: 340px;
+  height: 340px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(196, 84, 64, 0.08) 0%,
+    rgba(115, 99, 181, 0.05) 45%,
+    transparent 72%
+  );
+  z-index: 1;
+}
+
+.custom-cursor-ring {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(34, 31, 43, 0.35);
+  z-index: 95;
+  transition: width 0.25s var(--ease-editorial), height 0.25s var(--ease-editorial),
+    border-color 0.25s ease, background-color 0.25s ease, opacity 0.3s ease;
+}
+
+.custom-cursor-ring.is-hovering {
+  width: 54px;
+  height: 54px;
+  border-color: var(--accent);
+  background-color: rgba(196, 84, 64, 0.08);
+}
+
+.custom-cursor-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background-color: var(--accent);
+  z-index: 96;
+  transition: transform 0.2s ease, opacity 0.3s ease;
+}
+
+.custom-cursor-dot.is-hovering {
+  transform: scale(0.6);
+}
+
+@media (pointer: coarse), (prefers-reduced-motion: reduce) {
+  .custom-cursor-dot,
+  .custom-cursor-ring,
+  .custom-cursor-glow {
+    display: none !important;
+  }
+}

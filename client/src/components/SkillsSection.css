@@ -1,0 +1,330 @@
+/* ==========================================================================
+   Skills in Motion — reference-matched section
+   Palette and type are taken from the reference recording, not site tokens.
+   ========================================================================== */
+
+.skills-motion {
+  --sm-bg: #b7b7b7;
+  --sm-ink: #282828;
+  --sm-card-light: #edf2f1;
+  --sm-font: 'Inter Tight', 'Inter', 'Helvetica Neue', Arial, sans-serif;
+  --sm-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+  --sm-fs: 7.75vw; /* heading size */
+  --sm-cap-offset: calc(var(--sm-fs) * 0.137); /* line box top -> cap top */
+  --sm-radius: 0.45vw;
+  --sm-col: 25.1vw;
+  --sm-col-gap: 1.17vw;
+  --sm-row-gap: 2.6vh;
+  --sm-grid-top: 20.5vh;
+
+  position: relative;
+  background: var(--sm-bg);
+  color: var(--sm-ink);
+  font-family: var(--sm-font);
+  overflow: hidden;
+}
+
+.sm-stage {
+  position: relative;
+  min-height: 100vh;
+  padding: 16vh 2.7vw 20vh;
+}
+
+/* ---------------------------------- heading ---------------------------------- */
+
+.sm-heading {
+  margin: 0;
+  font-family: var(--sm-font);
+  font-size: var(--sm-fs);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.045em;
+  color: var(--sm-ink);
+  text-transform: uppercase;
+}
+
+.sm-line {
+  display: block;
+  white-space: nowrap;
+  will-change: transform;
+}
+
+.sm-line--a {
+  margin-left: 8vw;
+}
+
+.sm-line--b {
+  margin-left: 36vw;
+}
+
+.sm-caption {
+  margin: 3vh 0 0;
+  text-align: center;
+  font-size: max(9px, 0.78vw);
+  font-weight: 500;
+  line-height: 1.15;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+  color: var(--sm-ink);
+}
+
+.sm-status {
+  margin: 8vh 0 0;
+  text-align: center;
+  font-size: max(11px, 0.86vw);
+}
+
+/* ---------------------------------- footer ---------------------------------- */
+
+.sm-note {
+  position: absolute;
+  left: 2.7vw;
+  bottom: 6.4vh;
+  width: max(160px, 14vw);
+  margin: 0;
+  font-size: max(11px, 0.86vw);
+  line-height: 1.25;
+  color: var(--sm-ink);
+  z-index: 1;
+}
+
+.sm-link {
+  position: absolute;
+  right: 2vw;
+  bottom: 6.3vh;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.2em;
+  min-width: max(110px, 8.8vw);
+  padding-bottom: 0.55em;
+  border-bottom: 1px solid rgba(40, 40, 40, 0.35);
+  font-family: var(--sm-mono);
+  font-size: max(9px, 0.7vw);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--sm-ink);
+  text-decoration: none;
+  z-index: 1;
+}
+
+.sm-link svg {
+  width: 1.2em;
+  height: 1.2em;
+}
+
+/* ---------------------------------- cards ---------------------------------- */
+
+.sm-face {
+  position: absolute;
+  inset: 0;
+  container-type: inline-size;
+  overflow: hidden;
+  background: #1f1f1f;
+  color: #ffffff;
+  border-radius: inherit;
+}
+
+.sm-face img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  user-select: none;
+}
+
+.sm-face-shade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(0, 0, 0, 0.3) 0%,
+    rgba(0, 0, 0, 0) 32%,
+    rgba(0, 0, 0, 0) 48%,
+    rgba(0, 0, 0, 0.55) 100%
+  );
+}
+
+.sm-face-category {
+  position: absolute;
+  top: 5cqw;
+  left: 5cqw;
+  max-width: 70%;
+  font-size: 3.2cqw;
+  font-weight: 500;
+  line-height: 1.15;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.sm-face-icon {
+  position: absolute;
+  top: 4.4cqw;
+  right: 4.4cqw;
+  width: 7cqw;
+  height: 7cqw;
+}
+
+.sm-face-title {
+  position: absolute;
+  left: 5cqw;
+  right: 5cqw;
+  bottom: 4.6cqw;
+  font-family: var(--sm-font);
+  font-size: 11.5cqw;
+  font-weight: 600;
+  line-height: 0.9;
+  letter-spacing: -0.04em;
+  text-transform: uppercase;
+}
+
+.sm-face--plain {
+  background: var(--sm-card-light);
+  color: var(--sm-ink);
+}
+
+.sm-face--plain .sm-face-shade {
+  display: none;
+}
+
+/* ---------------------------------- ribbon ---------------------------------- */
+
+.sm-ribbon-scene {
+  display: none;
+}
+
+.skills-motion.is-animated .sm-ribbon-scene {
+  display: block;
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  transform-style: preserve-3d;
+  perspective-origin: 50% 50%;
+}
+
+.sm-slice {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: calc(var(--rb-slice-w) + 1px);
+  height: var(--rb-card-h);
+  margin-left: calc(var(--rb-slice-w) / -2);
+  margin-top: calc(var(--rb-card-h) / -2);
+  overflow: hidden;
+  transform-origin: 50% 50%;
+  backface-visibility: hidden;
+  visibility: hidden;
+  will-change: transform;
+}
+
+.sm-slice.is-first {
+  border-top-left-radius: var(--sm-radius);
+  border-bottom-left-radius: var(--sm-radius);
+}
+
+.sm-slice.is-last {
+  border-top-right-radius: var(--sm-radius);
+  border-bottom-right-radius: var(--sm-radius);
+}
+
+.sm-slice-inner {
+  position: absolute;
+  top: 0;
+  left: calc(var(--i) * var(--rb-slice-w) * -1);
+  width: var(--rb-card-w);
+  height: 100%;
+}
+
+/* Turned slices show the card from its other end, so mirror the slice index. */
+.sm-slice.is-flipped .sm-slice-inner {
+  left: calc(var(--j) * var(--rb-slice-w) * -1);
+}
+
+.sm-slice.is-first.is-flipped {
+  border-radius: 0 var(--sm-radius) var(--sm-radius) 0;
+}
+
+.sm-slice.is-last.is-flipped {
+  border-radius: var(--sm-radius) 0 0 var(--sm-radius);
+}
+
+/* ----------------------------------- grid ----------------------------------- */
+
+.sm-grid {
+  display: grid;
+  grid-template-columns: repeat(3, var(--sm-col));
+  justify-content: center;
+  column-gap: var(--sm-col-gap);
+  row-gap: var(--sm-row-gap);
+  margin: 8vh 0 0;
+  padding: 0;
+  list-style: none;
+  perspective: 1400px;
+}
+
+.sm-card {
+  position: relative;
+  aspect-ratio: 1.43;
+  border-radius: var(--sm-radius);
+  overflow: hidden;
+  will-change: transform;
+}
+
+/* ------------------------- pinned / animated layout ------------------------- */
+
+.skills-motion.is-animated .sm-stage {
+  height: 100vh;
+  min-height: 0;
+  padding: 0;
+}
+
+.skills-motion.is-animated .sm-line {
+  position: absolute;
+  left: 0;
+  margin: 0;
+}
+
+.skills-motion.is-animated .sm-line--a {
+  top: calc(38.75vh - var(--sm-cap-offset));
+}
+
+.skills-motion.is-animated .sm-line--b {
+  top: calc(54vh - var(--sm-cap-offset));
+}
+
+.skills-motion.is-animated .sm-caption {
+  position: absolute;
+  left: 50%;
+  top: 50.9%;
+  margin: 0;
+  transform: translate(-50%, -50%);
+  white-space: nowrap;
+}
+
+.skills-motion.is-animated .sm-grid {
+  position: absolute;
+  top: var(--sm-grid-top);
+  left: 0;
+  right: 0;
+  margin: 0;
+  z-index: 3;
+}
+
+/* ---------------------------------- mobile ---------------------------------- */
+
+@media (max-width: 700px) {
+  .skills-motion {
+    --sm-fs: 11vw;
+    --sm-col: 42vw;
+    --sm-col-gap: 3vw;
+    --sm-row-gap: 3vw;
+    --sm-grid-top: 16vh;
+    --sm-radius: 1.4vw;
+  }
+
+  .sm-grid {
+    grid-template-columns: repeat(2, var(--sm-col));
+  }
+}

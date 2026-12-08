@@ -1,0 +1,51 @@
+:root {
+  /* Light Editorial Ivory & Ink Palette */
+  --bg-canvas: #faf8f5;
+  --bg-surface: #ffffff;
+  --bg-shell: #f3eff7;
+  --bg-muted: #f2ede6;
+  --bg-ink: #221f2b;
+  --bg-ink-soft: #2e2a39;
+
+  --text-primary: #221f2b;
+  --text-secondary: #4e495c;
+  --text-tertiary: #7c768a;
+  --text-on-ink: #faf8f5;
+  --text-on-ink-muted: #c2bccd;
+
+  /* Editorial Pastel + Studio Rust Accents */
+  --accent: #c45440;
+  --accent-hover: #a84230;
+  --accent-soft: #faeae6;
+  --accent-lilac: #7363b5;
+  --accent-lilac-mist: #eeeafb;
+  --accent-mint: #3d8a72;
+  --accent-mint-mist: #e6f5ef;
+  --gold: #b08749;
+
+  --border-subtle: #e7e1ec;
+  --border-strong: rgba(34, 31, 43, 0.22);
+  --border-ink: rgba(250, 248, 245, 0.14);
+
+  /* Typography */
+  --font-display: 'Playfair Display', Georgia, serif;
+  --font-wordmark: 'Poppins', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+
+  /* Spacing & Layout */
+  --container-max: 1160px;
+  --section-pad: clamp(4.5rem, 8vw, 7rem);
+  --radius-sm: 8px;
+  --radius-md: 16px;
+  --radius-lg: 24px;
+  --radius-pill: 999px;
+
+  /* Depth Shadows */
+  --shadow-sm: 0 2px 12px rgba(34, 31, 43, 0.04);
+  --shadow-md: 0 14px 36px rgba(34, 31, 43, 0.08);
+  --shadow-lg: 0 24px 60px rgba(34, 31, 43, 0.12);
+
+  /* Motion */
+  --ease-editorial: cubic-bezier(0.22, 1, 0.36, 1);
+}
