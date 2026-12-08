@@ -41,9 +41,39 @@ function resolveMediaUrls(value) {
   return value;
 }
 
+/*
+ * Render's free plan puts the backend to sleep when idle. While it wakes up
+ * (up to ~1 min) requests fail with a network error ("Failed to fetch") or a
+ * 502/503/504 from Render's proxy. Read-only requests are retried with backoff
+ * over roughly 75 seconds so the page loads once the server is up.
+ */
+const RETRY_DELAYS_MS = [1500, 3000, 5000, 8000, 10000, 12000, 15000, 20000];
+const RETRYABLE_STATUS = new Set([502, 503, 504]);
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+async function fetchWithWakeRetry(url, init) {
+  const method = (init.method || 'GET').toUpperCase();
+  const canRetry = method === 'GET' || method === 'HEAD';
+  for (let attempt = 0; ; attempt += 1) {
+    try {
+      const response = await fetch(url, init);
+      if (!canRetry || !RETRYABLE_STATUS.has(response.status) || attempt >= RETRY_DELAYS_MS.length) {
+        return response;
+      }
+    } catch (networkError) {
+      if (!canRetry || attempt >= RETRY_DELAYS_MS.length) {
+        throw new Error(
+          'Could not reach the server. It may be waking up — please refresh in a minute.'
+        );
+      }
+    }
+    await sleep(RETRY_DELAYS_MS[attempt]);
+  }
+}
+
 async function request(path, options = {}) {
   const isFormData = options.body instanceof FormData;
-  const response = await fetch(`${API_BASE}${path}`, {
+  const response = await fetchWithWakeRetry(`${API_BASE}${path}`, {
     credentials: 'include',
     headers: {
       ...(isFormData ? {} : { 'Content-Type': 'application/json' }),

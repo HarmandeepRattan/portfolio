@@ -25,25 +25,27 @@ export default function HomePage() {
     let active = true;
 
     async function loadPortfolioData() {
-      try {
-        const [aboutRes, skillsRes, servicesRes, projectsRes] = await Promise.all([
-          aboutApi.get(),
-          skillsApi.list(),
-          servicesApi.list(),
-          projectsApi.list()
-        ]);
+      // allSettled: one failing endpoint should not hide the data that did load.
+      const [aboutRes, skillsRes, servicesRes, projectsRes] = await Promise.allSettled([
+        aboutApi.get(),
+        skillsApi.list(),
+        servicesApi.list(),
+        projectsApi.list()
+      ]);
+      if (!active) return;
 
-        if (!active) return;
-        setAbout(aboutRes.data || null);
-        setSkills(skillsRes.data || []);
-        setServices(servicesRes.data || []);
-        setProjects(projectsRes.data || []);
-      } catch (err) {
-        if (!active) return;
-        setError(err.message || 'Unable to connect to the portfolio API.');
-      } finally {
-        if (active) setLoading(false);
+      if (aboutRes.status === 'fulfilled') setAbout(aboutRes.value.data || null);
+      if (skillsRes.status === 'fulfilled') setSkills(skillsRes.value.data || []);
+      if (servicesRes.status === 'fulfilled') setServices(servicesRes.value.data || []);
+      if (projectsRes.status === 'fulfilled') setProjects(projectsRes.value.data || []);
+
+      const failed = [aboutRes, skillsRes, servicesRes, projectsRes].find(
+        (res) => res.status === 'rejected'
+      );
+      if (failed) {
+        setError(failed.reason?.message || 'Unable to connect to the portfolio API.');
       }
+      setLoading(false);
     }
 
     loadPortfolioData();
