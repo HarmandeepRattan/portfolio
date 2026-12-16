@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Menu, X, ArrowUpRight } from 'lucide-react';
-import { gsap, ScrollTrigger } from '../utils/gsapSetup';
+import { gsap } from '../utils/gsapSetup';
 import MagneticButton from './MagneticButton';
 import './Navbar.css';
 
@@ -41,30 +41,22 @@ export default function Navbar() {
   }, []);
 
   useEffect(() => {
-    const trigger = ScrollTrigger.create({
-      start: 32,
-      onEnter: () => setScrolled(true),
-      onLeaveBack: () => setScrolled(false)
-    });
-
-    setScrolled(window.scrollY > 32);
-
-    const sectionTriggers = NAV_ITEMS.map((item) => {
-      const el = document.querySelector(item.hash);
-      if (!el) return null;
-      return ScrollTrigger.create({
-        trigger: el,
-        start: 'top 45%',
-        end: 'bottom 45%',
-        onEnter: () => setActiveHash(item.hash),
-        onEnterBack: () => setActiveHash(item.hash)
+    // Sections are looked up on scroll: they mount after the route transition and data load.
+    const onScroll = () => {
+      setScrolled(window.scrollY > 32);
+      if (location.pathname !== '/') return;
+      const line = window.innerHeight * 0.45;
+      const current = NAV_ITEMS.find(({ hash }) => {
+        const rect = document.querySelector(hash)?.getBoundingClientRect();
+        return rect && rect.top <= line && rect.bottom > line;
       });
-    }).filter(Boolean);
-
-    return () => {
-      trigger.kill();
-      sectionTriggers.forEach((t) => t.kill());
+      if (current) setActiveHash(current.hash);
     };
+
+    setActiveHash(location.pathname === '/work' ? '#projects' : '');
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
   }, [location.pathname]);
 
   const handleSectionClick = (e, hash) => {
@@ -73,10 +65,7 @@ export default function Navbar() {
     setActiveHash(hash);
 
     if (location.pathname !== '/') {
-      navigate('/');
-      setTimeout(() => {
-        document.querySelector(hash)?.scrollIntoView({ behavior: 'smooth' });
-      }, 140);
+      navigate(`/${hash}`); // HomePage scrolls to the section once it has loaded
       return;
     }
 

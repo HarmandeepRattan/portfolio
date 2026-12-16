@@ -161,15 +161,36 @@ function stageUnit() {
 
 /* ------------------------------ components ----------------------------- */
 
-function SkillFace({ skill }) {
+// `index` is only passed for the final grid cards, which carry the extra detail.
+function SkillFace({ skill, index }) {
   const Icon = ICON_MAP[skill.icon] || Sparkles;
+  const detailed = index !== undefined;
+  const highlights = detailed ? (skill.highlights || []).slice(0, 2) : [];
   return (
     <div className={`sm-face${skill.imageUrl ? '' : ' sm-face--plain'}`}>
       {skill.imageUrl && <img src={skill.imageUrl} alt="" draggable="false" />}
       <span className="sm-face-shade" aria-hidden="true" />
-      <span className="sm-face-category">{skill.category}</span>
+      <span className="sm-face-category">
+        {detailed && (
+          <span className="sm-face-index" aria-hidden="true">
+            {String(index + 1).padStart(2, '0')}
+          </span>
+        )}
+        {skill.category}
+      </span>
       <Icon className="sm-face-icon" strokeWidth={1.6} aria-hidden="true" />
-      <span className="sm-face-title">{skill.title}</span>
+      <span className="sm-face-title">
+        {skill.title}
+        {highlights.length > 0 && (
+          <span className="sm-face-tags">
+            {highlights.map((item) => (
+              <span key={item} className="sm-face-tag">
+                {item}
+              </span>
+            ))}
+          </span>
+        )}
+      </span>
     </div>
   );
 }
@@ -419,9 +440,9 @@ export default function SkillsSection({ skills = [], loading }) {
             </div>
 
             <ul ref={gridRef} className="sm-grid">
-              {gridSkills.map((skill) => (
+              {gridSkills.map((skill, index) => (
                 <li key={skill._id || skill.title} className="sm-card skill-card">
-                  <SkillFace skill={skill} />
+                  <SkillFace skill={skill} index={index} />
                 </li>
               ))}
             </ul>

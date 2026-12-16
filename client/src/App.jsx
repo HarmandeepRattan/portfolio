@@ -8,6 +8,7 @@ import CustomCursor from './components/CustomCursor';
 import PageLoader from './components/PageLoader';
 import BackToTop from './components/BackToTop';
 import HomePage from './pages/HomePage';
+import WorkPage from './pages/WorkPage';
 import AdminLoginPage from './pages/admin/AdminLoginPage';
 import AdminDashboardPage from './pages/admin/AdminDashboardPage';
 
@@ -33,6 +34,7 @@ function AppShell() {
           >
             <Routes location={location}>
               <Route path="/" element={<HomePage />} />
+              <Route path="/work" element={<WorkPage />} />
               <Route path="/admin/login" element={<AdminLoginPage />} />
               <Route
                 path="/admin"

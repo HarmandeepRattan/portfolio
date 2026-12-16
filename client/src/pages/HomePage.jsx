@@ -59,6 +59,9 @@ export default function HomePage() {
       const id = requestAnimationFrame(() => {
         ScrollTrigger.sort();
         ScrollTrigger.refresh();
+        // Arriving from another page at e.g. /#projects: the section only exists now.
+        const target = document.getElementById(window.location.hash.slice(1));
+        target?.scrollIntoView({ behavior: 'instant' });
       });
       return () => cancelAnimationFrame(id);
     }

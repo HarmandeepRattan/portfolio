@@ -1,18 +1,22 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Eye, ArrowUpRight, Play } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { Eye, ArrowRight, ArrowUpRight, Play } from 'lucide-react';
 import { gsap, ScrollTrigger, SplitText } from '../utils/gsapSetup';
 import ProjectModal from './ProjectModal';
 import './ProjectsSection.css';
 
-const CATEGORIES = [
+// Same order as the skills grid.
+export const CATEGORIES = [
   'All',
-  'Tattoo Art',
-  'Art & Illustration',
-  'Graphic Design',
-  'Thumbnail Design',
   'Video Editing',
+  'Tattoo Art',
+  'Thumbnail Design',
+  'Graphic Design',
+  'Art & Illustration',
   'Digital Marketing'
 ];
+
+const HOME_LIMIT = 6; // cards shown on the home page; the rest live on /work
 
 function InteractiveProjectCard({ project, index, onSelect }) {
   const floatRef = useRef(null);
@@ -155,18 +159,45 @@ function InteractiveProjectCard({ project, index, onSelect }) {
   );
 }
 
-export default function ProjectsSection({ projects = [], loading }) {
+/**
+ * Home page: a short selection with a link to /work.
+ * `showAll` (the /work page): every project, with the category owned by the caller.
+ */
+export default function ProjectsSection({
+  projects = [],
+  loading,
+  showAll = false,
+  category: controlledCategory,
+  onCategoryChange
+}) {
   const sectionRef = useRef(null);
   const headingRef = useRef(null);
   const gridRef = useRef(null);
 
-  const [activeCategory, setActiveCategory] = useState('All');
+  const [localCategory, setLocalCategory] = useState('All');
+  const activeCategory = controlledCategory ?? localCategory;
+  const setActiveCategory = onCategoryChange ?? setLocalCategory;
   const [selectedProject, setSelectedProject] = useState(null);
 
-  const filteredProjects = useMemo(() => {
-    if (activeCategory === 'All') return projects;
-    return projects.filter((project) => project.category === activeCategory);
-  }, [projects, activeCategory]);
+  const categoryCounts = useMemo(() => {
+    const counts = { All: projects.length };
+    projects.forEach(({ category }) => {
+      counts[category] = (counts[category] || 0) + 1;
+    });
+    return counts;
+  }, [projects]);
+
+  // Featured projects lead; the API order is kept within each group.
+  const visibleProjects = useMemo(() => {
+    const matching = projects
+      .filter((project) => activeCategory === 'All' || project.category === activeCategory)
+      .sort((a, b) => Number(Boolean(b.featured)) - Number(Boolean(a.featured)));
+    return showAll ? matching : matching.slice(0, HOME_LIMIT);
+  }, [projects, activeCategory, showAll]);
+
+  const workPath =
+    activeCategory === 'All' ? '/work' : `/work?category=${encodeURIComponent(activeCategory)}`;
+  const Heading = showAll ? 'h1' : 'h2';
 
   // Heading SplitText reveal
   useEffect(() => {
@@ -201,7 +232,7 @@ export default function ProjectsSection({ projects = [], loading }) {
 
   // Staggered GSAP ScrollTrigger reveal on .project-card-slot + thumb clip-path reveal
   useEffect(() => {
-    if (loading || filteredProjects.length === 0 || !gridRef.current) return undefined;
+    if (loading || visibleProjects.length === 0 || !gridRef.current) return undefined;
 
     const mm = gsap.matchMedia();
 
@@ -253,18 +284,18 @@ export default function ProjectsSection({ projects = [], loading }) {
       cancelAnimationFrame(rafId);
       ctx.revert();
     };
-  }, [loading, filteredProjects]);
+  }, [loading, visibleProjects]);
 
   return (
     <section id="projects" ref={sectionRef} className="projects-section">
       <div className="container">
-        <span className="eyebrow">Selected Work</span>
+        <span className="eyebrow">{showAll ? 'Portfolio' : 'Selected Work'}</span>
         <div className="projects-top-hairline" />
 
         <div className="projects-header-flex">
-          <h2 ref={headingRef} className="display-title">
-            Selected <em>Works</em>
-          </h2>
+          <Heading ref={headingRef} className="display-title">
+            {showAll ? 'All' : 'Selected'} <em>Works</em>
+          </Heading>
           <p className="projects-side-hint">
             Custom tattoos, wall murals, illustrations, brand design, thumbnails, and video edits.
           </p>
@@ -282,24 +313,27 @@ export default function ProjectsSection({ projects = [], loading }) {
                 onClick={() => setActiveCategory(category)}
               >
                 {category}
+                {!loading && (
+                  <span className="filter-count">{categoryCounts[category] || 0}</span>
+                )}
               </button>
             ))}
           </div>
 
           <span className="projects-counter">
-            {String(filteredProjects.length).padStart(2, '0')} Pieces
+            {String(visibleProjects.length).padStart(2, '0')} Pieces
           </span>
         </div>
 
         {loading ? (
           <div className="loading-state">Loading portfolio works...</div>
-        ) : filteredProjects.length === 0 ? (
+        ) : visibleProjects.length === 0 ? (
           <div className="empty-state">
             No projects in <strong>{activeCategory}</strong> yet.
           </div>
         ) : (
           <div ref={gridRef} className="projects-grid">
-            {filteredProjects.map((project, index) => (
+            {visibleProjects.map((project, index) => (
               <InteractiveProjectCard
                 key={project._id}
                 project={project}
@@ -307,6 +341,15 @@ export default function ProjectsSection({ projects = [], loading }) {
                 onSelect={setSelectedProject}
               />
             ))}
+          </div>
+        )}
+
+        {!showAll && !loading && projects.length > 0 && (
+          <div className="projects-more">
+            <Link to={workPath} className="btn btn-primary">
+              <span>View More</span>
+              <ArrowRight size={16} />
+            </Link>
           </div>
         )}
       </div>

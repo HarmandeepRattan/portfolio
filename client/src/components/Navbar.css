@@ -24,7 +24,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  height: 76px;
+  height: var(--nav-h);
   gap: 1.5rem;
 }
 
@@ -36,7 +36,7 @@
 
 .brand-wordmark {
   font-family: var(--font-wordmark);
-  font-size: 1.35rem;
+  font-size: 1.2rem;
   font-weight: 800;
   letter-spacing: -0.03em;
   color: var(--text-primary);
@@ -116,6 +116,11 @@
   background-color: var(--bg-ink);
   border-color: var(--bg-ink);
   color: var(--text-on-ink);
+}
+
+.navbar-actions .btn-primary {
+  padding: 0.5rem 1rem;
+  font-size: 0.78rem;
 }
 
 .menu-toggle {

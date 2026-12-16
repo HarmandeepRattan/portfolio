@@ -121,6 +121,11 @@ button {
   animation: gradientShift 7s linear infinite;
 }
 
+/* SplitText wraps words in transformed divs, which the em's clipped gradient cannot paint. */
+.display-title em div {
+  background: inherit;
+}
+
 @keyframes gradientShift {
   0% {
     background-position: 0% center;

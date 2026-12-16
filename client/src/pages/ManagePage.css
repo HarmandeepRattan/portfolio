@@ -1,5 +1,5 @@
 .manage-page {
-  padding: calc(76px + clamp(2rem, 4vw, 3.5rem)) 0 5rem;
+  padding: calc(var(--nav-h) + clamp(2rem, 4vw, 3.5rem)) 0 5rem;
   min-height: calc(100vh - 200px);
 }
 

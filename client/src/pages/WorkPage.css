@@ -1,0 +1,24 @@
+.work-page {
+  min-height: 100vh;
+  padding-top: calc(var(--nav-h) + 1.75rem);
+  background-color: var(--bg-canvas);
+}
+
+.work-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  transition: color 0.2s ease;
+}
+
+.work-back:hover {
+  color: var(--accent);
+}
+
+.work-page .projects-section {
+  border-top: 0;
+  padding-top: 1.75rem;
+}

@@ -13,20 +13,23 @@
   --sm-cap-offset: calc(var(--sm-fs) * 0.137); /* line box top -> cap top */
   --sm-radius: 0.45vw;
   --sm-col-gap: 1.17vw;
-  --sm-row-gap: 2.6vh;
-  --sm-grid-top: 20.5vh;
+  --sm-row-gap: 2.2vh;
+  --sm-grid-top: calc(var(--nav-h) + 3vh); /* fixed navbar + breathing room */
+  --sm-aspect: 1.5; /* grid card width / height */
+  --sm-accent: #c45440;
   --sm-note-fs: max(11px, 0.86vw);
-  --sm-foot-bottom: 6.4vh;
-  /* Bottom band kept free for the note + link: their offset, ~3 lines of text, breathing room. */
-  --sm-foot: calc(var(--sm-foot-bottom) + var(--sm-note-fs) * 3.9 + 4vh);
+  --sm-foot-bottom: 4vh;
+  --sm-note-lines: 1;
+  /* Bottom band kept free for the note + link: their offset, the text, breathing room. */
+  --sm-foot: calc(var(--sm-foot-bottom) + var(--sm-note-fs) * 1.3 * var(--sm-note-lines) + 3vh);
   --sm-grid-rows: 2;
-  /* Card width: the reference 25.1vw, shrunk when the viewport is too short for the
-     grid to fit between --sm-grid-top and the footer band (cards are 1.43:1). */
+  /* Card width: up to 27vw, shrunk when the viewport is too short for the
+     grid to fit between --sm-grid-top and the footer band (see --sm-aspect). */
   --sm-col: min(
-    25.1vw,
+    27vw,
     calc(
       (100vh - var(--sm-grid-top) - var(--sm-foot) - var(--sm-row-gap) * (var(--sm-grid-rows) - 1)) /
-        var(--sm-grid-rows) * 1.43
+        var(--sm-grid-rows) * var(--sm-aspect)
     )
   );
 
@@ -93,11 +96,7 @@
   position: absolute;
   left: 2.7vw;
   bottom: var(--sm-foot-bottom);
-  /* Never wider than the space left of the "View projects" link (+16px gap). */
-  width: min(
-    max(160px, 14vw),
-    calc(100vw - 2.7vw - max(2vw, 1.5rem + 62px) - max(110px, 8.8vw) - 16px)
-  );
+  white-space: nowrap;
   margin: 0;
   font-size: var(--sm-note-fs);
   line-height: 1.25;
@@ -109,7 +108,7 @@
   position: absolute;
   /* Clear the fixed back-to-top button (1.5rem inset + 44px + gap). */
   right: max(2vw, calc(1.5rem + 44px + 18px));
-  bottom: 6.3vh;
+  bottom: var(--sm-foot-bottom);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -284,10 +283,132 @@
 
 .sm-card {
   position: relative;
-  aspect-ratio: 1.43;
+  aspect-ratio: var(--sm-aspect);
   border-radius: var(--sm-radius);
   overflow: hidden;
+  box-shadow: 0 1.2vw 2.6vw -1vw rgba(20, 16, 24, 0.5);
   will-change: transform;
+}
+
+/* Grid-card detail. GSAP owns the .sm-card transform, so hover only moves its children. */
+.sm-card .sm-face-shade {
+  background:
+    linear-gradient(180deg, rgba(12, 10, 16, 0.62) 0%, rgba(12, 10, 16, 0) 34%),
+    linear-gradient(0deg, rgba(12, 10, 16, 0.86) 0%, rgba(12, 10, 16, 0.5) 34%, rgba(12, 10, 16, 0) 68%);
+}
+
+.sm-card .sm-face-category {
+  display: flex;
+  align-items: center;
+  gap: 2.2cqw;
+  max-width: 80%;
+  min-height: 9cqw;
+  top: 4cqw;
+  font-size: 2.9cqw;
+}
+
+.sm-face-index {
+  padding-right: 2.2cqw;
+  border-right: 1px solid rgba(255, 255, 255, 0.45);
+  font-family: var(--sm-mono);
+}
+
+.sm-card .sm-face-icon {
+  top: 4cqw;
+  right: 4cqw;
+  width: 9cqw;
+  height: 9cqw;
+  padding: 2.2cqw;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  background: rgba(20, 16, 24, 0.45);
+}
+
+/* Accent rule above the title. */
+.sm-card .sm-face-title::before {
+  content: '';
+  display: block;
+  width: 9cqw;
+  height: max(2px, 0.7cqw);
+  margin-bottom: 2.6cqw;
+  border-radius: 1cqw;
+  background: var(--sm-accent);
+}
+
+.sm-face-tags {
+  display: flex;
+  gap: 1.6cqw;
+  margin-top: 3.4cqw;
+  overflow: hidden;
+}
+
+.sm-face-tag {
+  flex: none;
+  padding: 1.2cqw 2.2cqw;
+  border: 1px solid rgba(255, 255, 255, 0.32);
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.12);
+  font-size: 2.6cqw;
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: 0.01em;
+  text-transform: none;
+  white-space: nowrap;
+}
+
+/* Inner frame, lit in the accent colour on hover. */
+.sm-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16);
+  pointer-events: none;
+  transition: box-shadow 0.4s ease;
+}
+
+.sm-card .sm-face--plain .sm-face-icon,
+.sm-card .sm-face--plain .sm-face-tag {
+  border-color: rgba(40, 40, 40, 0.3);
+  background: rgba(40, 40, 40, 0.06);
+}
+
+.sm-card .sm-face--plain .sm-face-index {
+  border-right-color: rgba(40, 40, 40, 0.4);
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .sm-card .sm-face img {
+    transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .sm-card .sm-face-icon {
+    transition: background-color 0.35s ease, border-color 0.35s ease;
+  }
+
+  .sm-card .sm-face-title::before {
+    transition: width 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .sm-card:hover .sm-face img {
+    transform: scale(1.07);
+  }
+
+  .sm-card:hover .sm-face-title::before {
+    width: 26cqw;
+  }
+}
+
+@media (hover: hover) {
+  .sm-card:hover::after {
+    box-shadow: inset 0 0 0 2px var(--sm-accent);
+  }
+
+  .sm-card:hover .sm-face-icon {
+    border-color: var(--sm-accent);
+    background: var(--sm-accent);
+    color: #ffffff;
+  }
 }
 
 /* ------------------------- pinned / animated layout ------------------------- */
@@ -336,19 +457,45 @@
   .skills-motion {
     --sm-fs: 11vw;
     --sm-grid-rows: 3;
+    --sm-note-lines: 3;
+    --sm-foot-bottom: 6.4vh;
+    --sm-aspect: 1.3;
     --sm-col: min(
-      42vw,
+      45vw,
       calc(
-        (100vh - var(--sm-grid-top) - var(--sm-foot) - var(--sm-row-gap) * 2) / 3 * 1.43
+        (100vh - var(--sm-grid-top) - var(--sm-foot) - var(--sm-row-gap) * 2) / 3 *
+          var(--sm-aspect)
       )
     );
-    --sm-col-gap: 3vw;
+    --sm-col-gap: 2.6vw;
     --sm-row-gap: 3vw;
-    --sm-grid-top: 16vh;
+    --sm-grid-top: calc(var(--nav-h) + 4vh);
     --sm-radius: 1.4vw;
   }
 
   .sm-grid {
     grid-template-columns: repeat(2, var(--sm-col));
+  }
+
+  .sm-note {
+    /* Never wider than the space left of the "View projects" link (+16px gap). */
+    width: min(160px, calc(100vw - 2.7vw - 1.5rem - 62px - 110px - 16px));
+    white-space: normal;
+  }
+
+  /* Cards are too small here for the chips; enlarge the label instead. */
+  .sm-face-tags {
+    display: none;
+  }
+
+  .sm-card .sm-face-category {
+    max-width: 78%;
+    font-size: 4.6cqw;
+  }
+
+  .sm-card .sm-face-icon {
+    width: 13cqw;
+    height: 13cqw;
+    padding: 3cqw;
   }
 }

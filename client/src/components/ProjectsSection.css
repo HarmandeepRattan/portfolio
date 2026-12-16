@@ -72,6 +72,19 @@
   color: var(--text-on-ink);
 }
 
+.filter-count {
+  margin-left: 0.45rem;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  opacity: 0.6;
+}
+
+.projects-more {
+  display: flex;
+  justify-content: center;
+  margin-top: 2.75rem;
+}
+
 .projects-counter {
   font-family: var(--font-mono);
   font-size: 0.72rem;
