@@ -5,6 +5,8 @@ import { gsap, ScrollTrigger, SplitText } from '../utils/gsapSetup';
 import ProjectModal from './ProjectModal';
 import './ProjectsSection.css';
 
+
+
 // Same order as the skills grid.
 export const CATEGORIES = [
   'All',
